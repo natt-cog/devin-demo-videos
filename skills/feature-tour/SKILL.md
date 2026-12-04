@@ -1,12 +1,48 @@
 ---
 name: devin-feature-tour
-description: Make one long (about 10 min), silent, English-captioned Devin feature-tour video split into parts (e.g. basics, Devin Review, Automations, On-call, Security, Apps, Bots). It records only the real Devin UI and real results, is built with the natt-cog/devin-demo-videos _kit, and is delivered as a PR. Use when asked for a multi-feature walkthrough video with part cards.
+description: Make one long (about 10 min), silent, English-captioned Devin feature-tour video split into parts (e.g. basics, Devin Review, Automations, On-call, Security, Apps, Bots). It records only the real Devin UI and real results in the user's own Devin org and repos, is built with the demo-video kit in the user's own video repo, and is delivered as a PR there. Use when asked for a multi-feature walkthrough video with part cards.
 ---
 
 # Silent Devin feature tour (multi-part, about 10 min)
 
-The reference build is `videos/02-devin-feature-tour/` in `natt-cog/devin-demo-videos`: 7 parts, 9:44, 4K60 + 1080p60, no audio track.
-That build is in Japanese, so for an English video copy its `capture.mjs`, `merge.py` and `make_spec.py` and replace every Japanese string. All settings below are for English.
+## 0. Ask the user first (never fall back to someone else's org or repos)
+
+Use only the user's own accounts and repos. Ask for anything that is missing:
+
+| Input | Example | Used for |
+|---|---|---|
+| Devin org URL | `https://<company>.devinenterprise.com/org/<org>` | everything recorded; `DEVIN_ORG_URL` in `capture.mjs` |
+| Video repo | `<owner>/<videos-repo>` (create an empty one if needed) | the kit, captures, spec, MP4s, PR |
+| Demo repo(s) | a small web app the user owns | DeepWiki, the basic flow, Review, Automations, Security, Apps, Bots |
+| Slack workspace and two channels | `#<app>-bugs`, `#<app>-alerts` | Automations trigger, On-call alerts |
+| Parts to include | the 7 below, or a subset | the design |
+| Names and emails to hide | the recording account's email | `MASK_TEXT` |
+
+A good demo repo is a small web app with:
+- a UI change that's easy to see (e.g. a dark mode toggle) for the basic flow,
+- a real bug that can be reported in Slack for Automations,
+- some real security issues, so a Devin Security scan has findings.
+
+If none of the user's PRs has real Devin Review findings, say so and show the real result. Don't plant bugs without the user's approval.
+
+### Get the video kit into the user's repo
+
+The kit is `videos/_kit/` (`capture/`, `src/`, `tools/`, `fonts/`, `brand/`). It has the part cards, the header row, the fixed caption row, the fast-forward badge, and the silent 4K/1080p build.
+1. Ask the user where their team keeps the kit. Copy that folder into `videos/_kit/` of the user's video repo.
+2. Make a video folder `videos/<NN>-<slug>/` with `capture.mjs`, `merge.py` and `make_spec.py` (sections 3–4 describe what each does).
+3. Install the dependencies: `cd videos/_kit/tools && npm install`. You also need `ffmpeg`/`ffprobe` and Python 3.
+
+Suggested parts:
+
+| Part | Shows |
+|---|---|
+| 1 Basics | DeepWiki → ask the Wiki → plan → Devin implements a change and opens a PR → browser test recording |
+| 2 Devin Review | run "Analyze PR" on a PR; show real findings and Devin's auto-fixes if any exist |
+| 3 Automations | a Slack bug report triggers a session; Devin reproduces it, replies in the thread, and opens a fix PR |
+| 4 Devin On-call | a responder watches the alerts channel, investigates a test alert, and groups a repeat alert into one issue |
+| 5 Devin Security | threat model + scan → findings → Fix with Devin → PR |
+| 6 Devin Apps | ask for an internal dashboard on the demo repo's data → publish → update → use the shared URL |
+| 7 Devin Bots | create a Bot from a template (e.g. QA Engineer) → give it a real task (e.g. browser-test the Automations PR) → its report and PR comment |
 
 ## Fixed rules
 
@@ -17,17 +53,16 @@ That build is in Japanese, so for an English video copy its `capture.mjs`, `merg
 - **UI first:** show real Devin screens only. Diagrams are not proof of anything.
 - **Real results only:** never fake a screen, a finding or a test pass, and never plant a bug without asking first.
   - If the real outcome differs from the plan (e.g. Devin Review says "No Issues Found"), show the real outcome and tell the requester.
-  - To show findings, use an existing PR that really has them (we used Usagi-Bank PR #69: 4 findings, all auto-fixed).
-- **Fresh recording:** record everything new, in the demo org (`natt.devinenterprise.com`, `natt-cog/*` repos). Mask emails with `MASK_TEXT`.
+  - To show findings, use an existing PR of the user's that really has them.
+- **Fresh recording:** record everything new, in the user's own org and repos. Mask emails with `MASK_TEXT`.
 - **No destructive actions without approval:** don't merge, delete, archive or edit Memory unless the requester says so.
   List everything you leave behind (PRs, Automations, On-call responders, Apps, Bots).
 
 ## 1. Design first (send it before recording)
 
 Write a `DESIGN.md` with a timeline table: time, part / section, what is shown, and a sample caption. Only ask about real decisions, for example:
-- Which trigger to use for Automations (we used a Slack bug report → reproduce → fix PR).
-- Which repo to scan for Security (pick one that has findings, e.g. `usagi-ecommerce`).
-- Which Slack channels to use for Automations and On-call.
+- Which trigger to use for Automations (a Slack bug report → reproduce → fix PR works well).
+- Which of the user's repos to scan for Security (pick one that has findings).
 
 Structure that worked:
 
@@ -46,7 +81,7 @@ They also rejected a caption row at the top; captions go at the **bottom**.
 
 ## 2. Prerequisites to check before recording (these blocked us)
 
-- **Chrome:** start it with CDP on `127.0.0.1:9333`, signed in to the org. Use light mode and zoom 1.25 (`ZOOM=1.25`), and keep notifications and banners off screen.
+- **Chrome:** start it with CDP on `127.0.0.1:9333`, signed in to the user's org (the user signs in on the desktop if needed). Use light mode and zoom 1.25 (`ZOOM=1.25`), and keep notifications and banners off screen.
 - **Slack (Automations, On-call):** if the session has no Slack tool, have the requester sign in to Slack in the recording Chrome, then drive Slack through the browser.
   - An enterprise admin may need to (1) re-authorize the Slack integration, (2) map the demo channels to the org, and (3) link the Slack user to the recording account.
   - Without these, the Automation channel picker shows "No channels".
@@ -58,9 +93,9 @@ They also rejected a caption row at the top; captions go at the **bottom**.
   - Show the weekly report only on its settings screen, because creating one keeps it running.
 - **Apps:** the app's demo data lives in the app session; say so in a caption.
   Show creation, publishing, an update (v2), and use of the shared preview URL (e.g. filtering).
-- **Bots:** create the bot from a template (we used QA Engineer). Before saving, check that the name field holds the typed name.
+- **Bots:** create the bot from a template (e.g. QA Engineer). Before saving, check that the name field holds the typed name.
   - A failed name input created extra bots, which we had to archive.
-  - Give the bot a real task (we had it browser-test the Automations PR), then show its report and its PR comment.
+  - Give the bot a real task (e.g. browser-test the Automations PR), then show its report and its PR comment.
 
 ## 3. Capture
 
@@ -134,7 +169,7 @@ SEG=1000 WORKERS=4 bash _kit/tools/build.sh <folder>   # about 2 h for 10 min of
 
 ## 7. Deliver
 
-- Open one PR on `natt-cog/devin-demo-videos` containing:
+- Open one PR on the user's video repo containing:
   - `capture.mjs`, `shots_p*/`, `merge.py`, `make_spec.py` and `spec.js`
   - `DESIGN.md` and `README.md`
   - both MP4s and `poster.png`
