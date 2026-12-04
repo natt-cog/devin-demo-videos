@@ -11,8 +11,8 @@ For a single feature use `ja-devin-feature-tutorial`; for a 1–3 min overview u
 
 ## Fixed rules
 
-- **Language:** everything on screen that we add is Japanese (title, part cards, captions, 「早送り」 badge, outro), in です・ます style.
-  Product names and button labels stay exactly as the UI shows them. When the product's output is in English, say so in the caption (e.g. 「Devin の出力は英語」).
+- **Language:** everything on screen that we add is Japanese (title, part cards, captions, fast-forward badge, outro), in polite form (desu/masu).
+  Product names and button labels stay exactly as the UI shows them. When the product's output is in English, say so in the caption (e.g. `Devin の出力は英語` = "Devin's output is in English").
 - **No audio:** no narration, music or SFX. `build.sh` is silent by default. Check with `ffprobe` that there is only a video stream.
 - **UI first:** real Devin screens only. Diagrams are not proof of anything.
 - **Real results only:** never fake a screen, a finding or a test pass, and never plant a bug without asking first.
@@ -33,10 +33,10 @@ Structure that worked:
 | Element | Spec |
 |---|---|
 | Title card | `SPEC.title` / `subtitle` (list the parts) |
-| Part card (full screen, about 3 s) | 「第 N 部」 + feature name + 「これから、〇〇を説明します」 |
+| Part card (full screen, about 3 s) | Part number (`第 N 部` = "Part N") + feature name + one line saying what is shown next (`これから、〇〇を説明します` = "Next, we explain X") |
 | Section | `sec: {no: '3-2', title: '…'}`, shown in the header, not as a full card |
-| Header row (always) | `SPEC.hudBar = true`: dark navy row above the UI, showing the Devin logo, a 「第 N 部」 pill, part › section, and all parts on the right with the current one underlined |
-| Caption row (always) | `SPEC.capBar = true`: fixed navy row along the **bottom** edge. The UI is drawn between the header and this row, so captions never move around and never cover the input box or buttons. The 「早送り」 badge sits at its right end |
+| Header row (always) | `SPEC.hudBar = true`: dark navy row above the UI, showing the Devin logo, a `第 N 部` ("Part N") pill, part › section, and all parts on the right with the current one underlined |
+| Caption row (always) | `SPEC.capBar = true`: fixed navy row along the **bottom** edge. The UI is drawn between the header and this row, so captions never move around and never cover the input box or buttons. The fast-forward badge (`早送り`) sits at its right end |
 | Outro | `SPEC.outro` / `outroSub` (e.g. `docs.devin.ai`) |
 
 Reviewers rejected floating captions (they jumped around) and a top-right overlay (it covered PR / Automations buttons).
@@ -47,11 +47,11 @@ They also rejected putting the caption row at the top: they wanted it fixed at t
 - **Chrome:** start it with CDP on `127.0.0.1:9333`, signed in to the org. Use light mode, zoom 1.25 (`ZOOM=1.25`), and keep notifications and banners off screen.
 - **Slack (Automations, On-call):** if the session has no Slack tool, have the requester sign in to Slack in the recording Chrome, then drive it through the browser.
   An enterprise admin may need to (1) re-authorize the Slack integration, (2) map the demo channels to the org, and (3) link the Slack user to the recording account.
-  Without these, the Automation channel picker shows 「チャンネルがありません」. Invite the Devin app to each channel.
+  Without these, the Automation channel picker shows "No channels" (`チャンネルがありません`). Invite the Devin app to each channel.
   The Slack UI language is the Slack user's setting. Ask before changing it.
 - **On-call:** the org's Oncall setup (Devin learns the system) has to finish **before** you post alerts. It takes 1–2 h.
   Alerts posted earlier are skipped and not retried. Choose no auto re-learning to avoid extra recurring usage.
-  Label test alerts 「[テスト用アラート]」. Post the same alert twice to show grouping into one issue.
+  Label test alerts as tests (we prefixed them with `[テスト用アラート]` = "[test alert]"). Post the same alert twice to show grouping into one issue.
   Show the weekly report only on its settings screen, because creating one keeps running.
 - **Apps:** the app's demo data lives in the app session; say so in the caption. Show creation, publishing, an update (v2), and using the shared preview URL (e.g. filtering).
 - **Bots:** create the bot from a template (we used QA Engineer) and verify the name field really took the typed name before saving.
@@ -71,15 +71,15 @@ They also rejected putting the caption row at the top: they wanted it fixed at t
 1. Run `python3 merge.py`. It renames everything to stable keys `p<N>-<NNNN>.png` in `shots/`.
 2. Run `python3 make_spec.py`. It uses these helpers:
    - `part(n, p, i)`: part card.
-   - `sec(p, i, '1-4', '実装')`: section.
+   - `sec(p, i, '1-4', '実装')`: section (`実装` = "Implementation").
    - `at(p, i, cap=…, hold=…)`: caption and hold time.
    - `skip(p, a, b)`: cut frames.
-   - `ff(p, a, b, cap)`: fast-forward range with the 「早送り」 badge.
+   - `ff(p, a, b, cap)`: fast-forward range with the fast-forward badge (`早送り`).
 
    It also moves a badge reset that lands on a skipped beat to the next kept beat.
 3. Settings that worked: `speed: 4`, `cps: 48`, `maxZoom: 1.4`, `pollRunMax: 1.6`, `chapterHold: 3.0`, `introHold: 2.4`, `capArrows: False`, `hudBar: True`, `capBar: True`.
-4. Captions: one line, about 30 characters, describing only what is on screen. Use real numbers from the screen (e.g. 「テストは 39 件すべて成功」, 「未対応 15 件」).
-   No marketing words (革新的, シームレス…). Hold key results for 2.5–3.6 s.
+4. Captions: one line, about 30 characters, describing only what is on screen. Use real numbers from the screen (e.g. "all 39 tests passed", "15 open findings").
+   No marketing words ("revolutionary", "seamless", ...). Hold key results for 2.5–3.6 s.
 5. Shorten Devin's wait time to about 1.5–2.5 s, and keep idle time under 3 s.
 6. Edit-only fixes: change `make_spec.py` and rebuild. Don't re-record.
 
