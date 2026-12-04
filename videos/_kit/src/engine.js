@@ -485,7 +485,7 @@ function drawHudBar(f) {
   const lh = 50, lw = lh * LOCKUP.width / LOCKUP.height; let cx = x0;
   ctx.drawImage(LOCKUP, cx, cy - lh / 2 - 4, lw, lh); cx += lw + 44;
   ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(cx, cy - 34, 3, 68); cx += 44;
-  const pill = `第 ${c.i + 1} 部`; font(40, 600); const pw = spacedW(pill, 1) + 56;
+  const pill = (SPEC.partLabel ?? "第 {n} 部").replace("{n}", c.i + 1); font(40, 600); const pw = spacedW(pill, 1) + 56;
   rr(cx, cy - 34, pw, 68, 34); ctx.fillStyle = 'rgba(32,120,255,1)'; ctx.fill();
   ctx.fillStyle = '#fff'; spaced(pill, cx + 28, cy + 1, 1); cx += pw + 30;
   font(54, 700); ctx.fillStyle = '#fff'; cx += spaced(c.short || c.title, cx, cy + 2, 0.5);
