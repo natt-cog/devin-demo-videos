@@ -20,7 +20,7 @@
 |---|---|
 | `videos/_kit/` | 録画・描画・書き出しの共通キット（[dabit3/devin-tutorials](https://github.com/dabit3/devin-tutorials) の `tutorials/_kit/` を元に日本語・無音向けに調整） |
 | `videos/<NN>-<slug>/` | 動画 1 本ぶん（`capture.mjs`・`shots/`・`spec.js`・MP4・`poster.png`・`README.md`） |
-| `skills/` | 動画を作る手順（Devin スキル）。概要動画用と機能チュートリアル用 |
+| `skills/` | 動画を作る手順（Devin スキル）。概要動画用、機能チュートリアル用、複数部構成の機能紹介（約 10 分）用 |
 
 ## キットの変更点（元のキットとの違い）
 
